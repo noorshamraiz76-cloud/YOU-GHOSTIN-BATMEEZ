@@ -1,0 +1,198 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cute Plane Delivery — Stop Ghosting Me</title>
+  <style>
+    :root{
+      --bg:#fbeef7;
+      --accent:#ff7ab6;
+      --card:#fff;
+      --shadow: rgba(0,0,0,0.12);
+      --slow: 12s; /* main pacing — change to tune speed */
+    }
+    html,body{height:100%;margin:0;font-family: system-ui, -apple-system, "Segoe UI", Roboto, 'Helvetica Neue', Arial}
+    body{background:linear-gradient(180deg,var(--bg),#fff);display:flex;align-items:center;justify-content:center}.stage{
+  width:960px;max-width:94vw;height:560px;background:linear-gradient(180deg,#fff 0%, rgba(255,255,255,0.6) 100%);border-radius:18px;box-shadow:0 10px 30px var(--shadow);position:relative;overflow:hidden;padding:24px;
+}
+
+/* clouds background */
+.clouds{position:absolute;inset:0;pointer-events:none}
+.cloud{position:absolute;opacity:0.85}
+
+/* plane */
+.plane-wrap{position:absolute;top:22%;left:-20%;width:220px;height:120px;display:flex;align-items:center;justify-content:center;transform-origin:center center;}
+.plane{width:220px;height:120px;}
+
+/* flight path animation */
+@keyframes fly-across{
+  0%{transform: translateX(-140%) translateY(0) rotate(-6deg)}
+  50%{transform: translateX(50%) translateY(-6%) rotate(-2deg)}
+  100%{transform: translateX(260%) translateY(10%) rotate(6deg)}
+}
+.plane-wrap.fly{animation: fly-across var(--slow) linear forwards}
+
+/* plane banner text */
+.banner{position:absolute;right:12%;top:60%;transform:translateY(-50%);background:linear-gradient(90deg,var(--accent),#ff5a9e);color:white;padding:6px 12px;border-radius:8px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+.banner::after{content:'';position:absolute;left:-18px;top:28%;width:24px;height:6px;background:transparent}
+
+/* box that will drop */
+.gift{position:absolute;top:10%;left:50%;transform:translate(-50%, -40%);width:140px;height:120px;background:var(--card);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;user-select:none}
+.gift.hidden{opacity:0;pointer-events:none}
+.gift-label{font-weight:700;color:#333;margin-top:6px}
+
+.drop{animation: drop 0.9s ease forwards}
+@keyframes drop{
+  0%{transform: translate(-50%,-40%) translateY(-220px) rotate(-6deg);opacity:0}
+  60%{opacity:1}
+  100%{transform: translate(-50%,-40%) translateY(0) rotate(0)}
+}
+
+/* modal for 3d text */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.show{opacity:1;pointer-events:auto}
+
+.card3d{width:80%;max-width:780px;height:320px;background:linear-gradient(180deg,#ffffff,#fff7fb);border-radius:14px;box-shadow:0 30px 60px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;perspective:1200px}
+
+.text3d{font-weight:900;font-size:38px;letter-spacing:1px;padding:12px 18px;border-radius:10px;transform-style:preserve-3d;transform: rotateX(14deg) rotateY(-12deg) translateZ(0);}
+/* 3D layers using text-shadow and pseudo elements */
+.text3d span{position:relative;display:inline-block}
+.text3d span::before{content:attr(data-text);position:absolute;left:0;top:0;transform:translateZ(-16px);filter:blur(.02em);opacity:.9}
+.text3d-rosa{background:linear-gradient(90deg,#ff7ab6,#ff4f9a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 6px 18px rgba(0,0,0,0.35)}
+
+/* playful small instruction */
+.bottom-note{position:absolute;left:16px;bottom:12px;color:#666;font-size:13px}
+
+/* click bounce */
+.gift:active{transform: scale(.98)}
+
+/* Make it look cute on small widths */
+@media (max-width:520px){
+  .stage{height:74vh;padding:16px}
+  .text3d{font-size:22px}
+  .plane{width:160px;height:92px}
+}
+
+  </style>
+</head>
+<body>
+  <div class="stage" role="main" aria-label="Cute plane animation">
+    <div class="clouds" aria-hidden="true">
+      <!-- decorative clouds -->
+      <svg class="cloud" style="width:90px;left:8%;top:10%;" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="20" cy="18" rx="18" ry="10" fill="#fff" opacity="0.9"/></svg>
+      <svg class="cloud" style="width:140px;right:6%;top:40%;" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="28" cy="16" rx="28" ry="12" fill="#fff" opacity="0.9"/></svg>
+    </div><!-- plane with cute cartoon look (SVG) -->
+<div class="plane-wrap" id="planeWrap">
+  <svg class="plane" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g>
+      <!-- body -->
+      <rect x="12" y="36" rx="18" ry="18" width="140" height="36" fill="#ff6aa6"/>
+      <circle cx="34" cy="54" r="8" fill="#fff" opacity="0.8"/>
+      <!-- window -->
+      <rect x="108" y="44" rx="8" width="40" height="22" fill="#ffd4ea"/>
+      <!-- wing -->
+      <path d="M36 68 L80 52 L80 74 Z" fill="#ff9ccf"/>
+      <!-- tail -->
+      <path d="M146 36 L178 26 L170 44 Z" fill="#ff9ccf"/>
+      <!-- banner string -->
+      <line x1="20" y1="60" x2="-40" y2="60" stroke="#f8cfe2" stroke-width="2"/>
+    </g>
+  </svg>
+</div>
+
+<!-- banner that visually attaches to plane (we'll match position in JS) -->
+<div class="banner" id="banner">STOP GHOSTING ME</div>
+
+<!-- gift box that will be dropped -->
+<div class="gift hidden" id="gift" role="button" tabindex="0" aria-label="Open me box">
+  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="6" width="20" height="12" rx="2" fill="#fff" stroke="#ff7ab6" stroke-width="1.4"/>
+    <path d="M12 6v-2" stroke="#ff4f9a" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M6 6c1 1.3 2.4 2 6 1.7 3.6.3 5-0.4 6-1.7" stroke="#ff7ab6" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <div class="gift-label">OPEN ME</div>
+</div>
+
+<div class="bottom-note">Tip: click the box to open it.</div>
+
+<!-- overlay modal with 3D text -->
+<div class="overlay" id="overlay" role="dialog" aria-hidden="true">
+  <div class="card3d" role="document">
+    <div class="text3d">
+      <div class="text3d-rosa"><span data-text="OR I'LL BEAT YOU SABU CHAN">OR I'LL BEAT YOU SABU CHAN</span></div>
+    </div>
+  </div>
+</div>
+
+  </div>  <script>
+    const planeWrap = document.getElementById('planeWrap');
+    const banner = document.getElementById('banner');
+    const gift = document.getElementById('gift');
+    const overlay = document.getElementById('overlay');
+
+    // Start the flight after a short delay so viewer sees stage
+    setTimeout(()=>{
+      planeWrap.classList.add('fly');
+      // match banner position relative to plane as it moves
+      animateBannerFollow();
+      // schedule the gift drop at 58% of flight duration
+      const flightMs = getComputedStyle(document.documentElement).getPropertyValue('--slow') || '12s';
+      const ms = parseFloat(flightMs) * 1000 || 12000;
+      // drop after about 0.58 * ms
+      setTimeout(dropGift, Math.floor(ms * 0.58));
+    }, 600);
+
+    function animateBannerFollow(){
+      // periodically update banner position to follow plane center
+      const interval = setInterval(()=>{
+        const pr = planeWrap.getBoundingClientRect();
+        const stage = planeWrap.parentElement.getBoundingClientRect();
+        // place banner a bit below-right of the plane
+        banner.style.left = Math.min(stage.width - 140, Math.max(8, pr.left - stage.left + pr.width*0.6)) + 'px';
+        banner.style.top = Math.min(stage.height - 44, Math.max(8, pr.top - stage.top + pr.height*0.62)) + 'px';
+      }, 40);
+      // stop after animation ends
+      planeWrap.addEventListener('animationend', ()=>{clearInterval(interval);banner.style.opacity=0;});
+    }
+
+    function dropGift(){
+      // position gift near middle of stage where plane is currently
+      const stageRect = planeWrap.parentElement.getBoundingClientRect();
+      const planeRect = planeWrap.getBoundingClientRect();
+      const centerX = planeRect.left - stageRect.left + planeRect.width*0.52;
+      gift.style.left = centerX + 'px';
+      gift.classList.remove('hidden');
+      gift.classList.add('drop');
+      // add a tiny wobble on landing
+      setTimeout(()=>{gift.style.transition='transform .25s';gift.style.transform+=' translateY(-6px)';setTimeout(()=>gift.style.transform=gift.style.transform.replace(' translateY(-6px)',''),200)},1100);
+
+      // keyboard accessibility
+      gift.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') openGift();});
+      gift.addEventListener('click', openGift);
+    }
+
+    function openGift(){
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden','false');
+      // simple 3D text animation
+      const text = document.querySelector('.text3d');
+      text.animate([
+        {transform: 'rotateX(40deg) rotateY(-30deg) translateZ(-120px) scale(.9)', opacity:0},
+        {transform: 'rotateX(14deg) rotateY(-12deg) translateZ(0) scale(1)', opacity:1}
+      ],{duration:900,easing:'cubic-bezier(.2,.9,.3,1)'});
+
+      // click overlay to close
+      overlay.addEventListener('click', closeOverlay);
+      document.addEventListener('keydown', escClose);
+    }
+    function closeOverlay(e){
+      if(e.target === overlay){overlay.classList.remove('show');overlay.setAttribute('aria-hidden','true');}
+    }
+    function escClose(e){ if(e.key==='Escape'){overlay.classList.remove('show');overlay.setAttribute('aria-hidden','true');document.removeEventListener('keydown', escClose);} }
+
+    // small preference: slow animation control via user variable in CSS
+    // If you want slower: in :root set --slow: 18s; faster: 8s
+  </script></body>
+</html>
